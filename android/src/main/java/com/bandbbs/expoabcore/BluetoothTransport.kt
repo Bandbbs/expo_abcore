@@ -49,6 +49,7 @@ import kotlin.coroutines.resumeWithException
 @OptIn(ObsoleteCoroutinesApi::class)
 class BluetoothTransport(
     private val context: Context,
+    private val activityProvider: () -> Activity? = { context as? Activity },
     private val logger: (String) -> Unit = {},
 ) {
 
@@ -154,7 +155,7 @@ class BluetoothTransport(
     }
 
     private fun ensureRuntimePermissions(requestIfMissing: Boolean): Boolean {
-        val activity = context as? Activity
+        val activity = activityProvider()
             ?: throw IllegalStateException("需要传入 Activity 作为 context，才能申请运行时权限。")
         val missing = missingRuntimePermissions(activity)
         if (missing.isEmpty()) return true
@@ -177,7 +178,7 @@ class BluetoothTransport(
     }
 
     private fun showPreciseLocationRequiredDialogIfNeeded() {
-        val activity = context as? Activity ?: return
+        val activity = activityProvider() ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return
         if (hasPreciseLocationPermission(activity)) return
         val now = System.currentTimeMillis()
@@ -221,7 +222,7 @@ class BluetoothTransport(
     }
 
     private fun missingPermissionsMessage(): String {
-        val activity = context as? Activity ?: return PRECISE_LOCATION_REQUIRED_MESSAGE
+        val activity = activityProvider() ?: return PRECISE_LOCATION_REQUIRED_MESSAGE
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !hasPreciseLocationPermission(activity)) {
             return PRECISE_LOCATION_REQUIRED_MESSAGE
         }

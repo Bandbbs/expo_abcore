@@ -51,10 +51,9 @@ class ExpoABCoreModule : Module(), RustBridge.Callbacks {
     )
 
     OnCreate {
-      val activity = appContext.currentActivity
-        ?: throw IllegalStateException("ExpoABCore requires an active Activity")
-      store = SecureJsonStore(activity.applicationContext)
-      transport = BluetoothTransport(activity) { message ->
+      val context = requireNotNull(appContext.reactContext).applicationContext
+      store = SecureJsonStore(context)
+      transport = BluetoothTransport(context, activityProvider = { appContext.currentActivity }) { message ->
         android.util.Log.d("ExpoABCore", message)
       }
       transport.setDataListener(object : BluetoothTransport.DataListener {
